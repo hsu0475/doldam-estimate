@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>돌담건축 예상 건축비 계산기 | 설계 &amp; 시공</title>
+<meta name="description" content="구조와 마감 등급, 연면적을 고르면 돌담건축 30평 등급별 견적서 기준으로 예상 본공사비를 바로 확인할 수 있습니다.">
+<meta name="theme-color" content="#24463a">
+<style>
+  :root{
+    --ink:#1e2422;
+    --ink-soft:#3c4642;
+    --muted:#6f7a74;
+    --line:#e3ded4;
+    --bg:#f7f5f0;
+    --card:#ffffff;
+    --brand:#24463a;
+    --brand-2:#356b53;
+    --accent:#b4552d;
+    --brand-soft:#eef4f0;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(30,36,34,.05), 0 8px 24px -12px rgba(30,36,34,.18);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕","Noto Sans KR","Helvetica Neue",Arial,sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  .wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------- header ---------- */
+  .site-head{
+    background:
+      repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 12px, rgba(255,255,255,0) 12px 24px),
+      linear-gradient(160deg,#24463a 0%,#1c352c 100%);
+    color:#fff;
+    padding:26px 0 30px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:10px;
+    margin:0 0 14px;font-size:15px;letter-spacing:.02em;color:#e8efe9;
+  }
+  .brand b{font-weight:700}
+  .brand .dot{width:6px;height:6px;border-radius:50%;background:#c9a36a;display:inline-block;flex:none}
+  .brand .sub{font-weight:400;color:#b9cbc0;font-size:14px}
+  .site-head h1{
+    margin:0 0 8px;font-size:clamp(23px,5vw,30px);line-height:1.32;font-weight:800;letter-spacing:-0.02em;
+  }
+  .site-head p.lead{margin:0;color:#c3d3c9;font-size:14.5px;max-width:46em}
+
+  /* ---------- layout ---------- */
+  .layout{
+    display:grid;grid-template-columns:1fr;gap:18px;
+    padding-top:22px;padding-bottom:28px;align-items:start;
+  }
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:4px 18px 22px;
+  }
+
+  /* ---------- step ---------- */
+  .step{margin:0;padding:0 0 14px}
+  .step + .step{
+    margin-top:8px;padding-top:22px;border-top:1px solid var(--line);
+  }
+  .step-head{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:0 0 6px;font-size:15.5px;font-weight:700;color:var(--ink);line-height:1.4;
+  }
+  .step-head .opt-in{font-weight:500;font-size:12.5px;color:#8b948e}
+  .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:21px;height:21px;border-radius:50%;
+    background:var(--brand);color:#fff;font-size:11.5px;font-weight:700;flex:none;
+  }
+  .hint{margin:2px 0 12px;font-size:12.8px;color:var(--muted);line-height:1.5}
+
+  /* ---------- option cards ---------- */
+  .opts{display:grid;gap:9px}
+  .opts.three{grid-template-columns:repeat(3,1fr)}
+  @media (max-width:640px){ .opts.three{grid-template-columns:1fr} }
+
+  .opt{position:relative;display:block;cursor:pointer;margin:0}
+  .opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .opt-body{
+    display:block;height:100%;padding:13px 14px;
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    transition:border-color .15s, background .15s, box-shadow .15s;
+  }
+  .opt-body .t{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-weight:700;font-size:15px;color:var(--ink);line-height:1.35;
+  }
+  .opt-body .t .tick{
+    width:17px;height:17px;border-radius:50%;border:1.5px solid #cfd6d1;flex:none;position:relative;
+  }
+  .opt-body .d{display:block;margin-top:5px;font-size:12.6px;color:var(--muted);line-height:1.45}
+  .opt-body .p{display:block;margin-top:7px;font-size:12.6px;color:var(--brand-2);font-weight:700}
+  .opt input:checked + .opt-body{
+    border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 3px rgba(36,70,58,.07);
+  }
+  .opt input:checked + .opt-body .t .tick{border-color:var(--brand);background:var(--brand)}
+  .opt input:checked + .opt-body .t .tick::after{
+    content:"";position:absolute;left:5px;top:2px;width:4px;height:7px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);
+  }
+  .opt input:focus-visible + .opt-body{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---------- area ---------- */
+  .area-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .area-input{display:flex;align-items:baseline;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+  .area-input input{
+    width:76px;border:0;outline:0;background:transparent;text-align:right;
+    font:inherit;font-size:22px;font-weight:800;color:var(--ink);padding:0;
+    -moz-appearance:textfield;
+  }
+  .area-input input::-webkit-outer-spin-button,
+  .area-input input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .area-input .u{font-size:14px;font-weight:700;color:var(--ink-soft)}
+  .area-input:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(36,70,58,.07)}
+  .area-m2{font-size:13.5px;color:var(--muted);margin:0}
+  .area-m2 b{color:var(--ink-soft);font-weight:700}
+  input[type=range].area-slider{
+    -webkit-appearance:none;appearance:none;width:100%;height:34px;margin:12px 0 0;background:transparent;cursor:pointer;
+  }
+  input[type=range].area-slider::-webkit-slider-runnable-track{
+    height:6px;border-radius:3px;
+    background:linear-gradient(90deg,var(--brand) var(--fill,30%),#e6e2d9 var(--fill,30%));
+  }
+  input[type=range].area-slider::-webkit-slider-thumb{
+    -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--brand);margin-top:-9px;
+    box-shadow:0 2px 6px rgba(30,36,34,.22);
+  }
+  input[type=range].area-slider::-moz-range-track{height:6px;border-radius:3px;background:#e6e2d9}
+  input[type=range].area-slider::-moz-range-progress{height:6px;border-radius:3px;background:var(--brand)}
+  input[type=range].area-slider::-moz-range-thumb{
+    width:22px;height:22px;border-radius:50%;background:#fff;border:2.5px solid var(--brand);
+    box-shadow:0 2px 6px rgba(30,36,34,.22);
+  }
+  .scale{display:flex;justify-content:space-between;font-size:11.5px;color:#9aa39d;margin-top:-2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chip{
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;
+  }
+  @media (max-width:430px){ .chip{padding:5px 9px;font-size:12px} }
+  .chip:hover{border-color:var(--brand-2);color:var(--brand)}
+  .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* ---------- checklist ---------- */
+  .group-label{font-size:13px;font-weight:700;color:var(--ink-soft);margin:14px 0 7px}
+  .checks{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}
+  @media (max-width:640px){ .checks{grid-template-columns:1fr} }
+  .check{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:13.5px;color:var(--ink-soft);line-height:1.45}
+  .check input{
+    appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;margin:1px 0 0;
+    border:1.5px solid #cfd6d1;border-radius:5px;background:#fff;cursor:pointer;position:relative;
+  }
+  .check input:checked{background:var(--brand);border-color:var(--brand)}
+  .check input:checked::after{
+    content:"";position:absolute;left:6px;top:3px;width:4px;height:8px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);
+  }
+  .check input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .group-label .gl-opt{font-weight:500;font-size:12px;color:#8b948e;margin-left:4px}
+  .finish-note{margin:9px 0 0;font-size:12.5px;line-height:1.5;font-weight:700;color:var(--brand-2)}
+  .finish-note.off{font-weight:600;color:var(--muted)}
+  select.area-select{
+    width:100%;max-width:320px;padding:11px 12px;font:inherit;font-size:14.5px;
+    color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;
+  }
+  select.area-select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(36,70,58,.07)}
+
+  /* ---------- result ---------- */
+  .result{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .result-head{background:linear-gradient(160deg,#24463a,#1c352c);color:#fff;padding:18px 20px 20px}
+  .result-head .cap{font-size:12.5px;color:#b9cbc0;margin:0 0 4px;letter-spacing:.02em}
+  .result-head .range{
+    margin:0;font-size:clamp(21px,5.4vw,28px);font-weight:800;line-height:1.28;letter-spacing:-0.02em;color:#fff;
+  }
+  .result-head .range .unit{font-size:.6em;font-weight:700;margin-left:2px;color:#e8efe9}
+  .result-head .base{margin:9px 0 0;font-size:13.5px;color:#c8d8ce}
+  .result-head .base b{color:#fff;font-weight:700}
+  .result-body{padding:16px 20px 20px}
+  .spec{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .tag{background:var(--brand-soft);color:var(--brand);border-radius:8px;padding:4px 9px;font-size:12.3px;font-weight:700}
+  .tag.plain{background:#f3f1ec;color:var(--ink-soft);font-weight:600}
+  .perprice{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:11px 13px;background:#faf8f4;border:1px dashed #ded8cc;border-radius:10px;
+    font-size:13px;color:var(--muted);margin-bottom:14px;
+  }
+  .perprice b{font-size:14.6px;color:var(--ink);font-weight:800;text-align:right}
+  .perprice > span{white-space:nowrap}
+  .breakdown{border:1px solid var(--line);border-radius:10px;padding:4px 13px;margin:0 0 12px;background:#fff}
+  .breakdown .row{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    padding:8px 0;font-size:12.8px;color:var(--muted);line-height:1.45;
+  }
+  .breakdown .row + .row{border-top:1px dashed #ece7dc}
+  .breakdown .row b{font-size:14px;color:var(--ink);font-weight:800;text-align:right;white-space:nowrap}
+  .breakdown .row .sub{display:block;font-size:11.4px;color:#9aa39d;font-weight:600;margin-top:1px}
+  .breakdown .row.total{border-top:1.5px solid var(--line);color:var(--ink-soft);font-weight:700}
+  .breakdown .row.total b{font-size:16.5px;color:var(--brand)}
+  .acts{display:grid;gap:9px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:15px 16px;border-radius:12px;text-decoration:none;font-weight:800;font-size:15.5px;
+    border:1.5px solid transparent;transition:transform .08s ease, filter .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px -8px rgba(180,85,45,.9)}
+  .btn-primary:hover{filter:brightness(1.04)}
+  .btn-ghost{background:#fff;color:var(--brand);border-color:#cfdcd4}
+  .btn-ghost:hover{background:var(--brand-soft)}
+  .btn svg{width:18px;height:18px;flex:none}
+  .acts .btn{width:100%;font-family:inherit;cursor:pointer}
+  .btn-copy{background:#fff;color:var(--accent);border-color:#e8cdbd;border-style:dashed}
+  .btn-copy:hover{background:#fdf5f0}
+  .app-note{
+    margin:11px 0 0;padding:10px 12px;background:#fdf6f0;border:1px dashed #e7cdbd;border-radius:10px;
+    font-size:11.9px;line-height:1.58;color:#7a6257;text-align:center;
+  }
+  .app-note .tel-copy{
+    font:inherit;font-weight:800;color:var(--accent);background:none;border:0;padding:0 1px;
+    text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px;cursor:pointer;white-space:nowrap;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;
+    transform:translate(-50%,10px);max-width:min(340px,calc(100vw - 32px));
+    background:rgba(30,36,34,.95);color:#fff;padding:12px 15px;border-radius:12px;
+    font-size:12.8px;line-height:1.5;text-align:center;box-shadow:0 12px 30px -12px rgba(0,0,0,.55);
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+  .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+  @media (min-width:900px){ .toast{bottom:28px} }
+  .copy-fallback{display:none;margin:12px 0 0}
+  .copy-fallback.show{display:block}
+  .copy-fallback p{margin:0 0 6px;font-size:11.8px;line-height:1.5;color:var(--muted)}
+  .copy-fallback textarea{
+    width:100%;height:128px;padding:10px;border:1.5px solid var(--line);border-radius:10px;
+    font-family:inherit;font-size:12px;line-height:1.55;color:var(--ink-soft);background:#fff;resize:vertical;
+  }
+  .note{margin:14px 0 0;padding:13px 14px;background:#faf8f4;border-radius:10px;font-size:12.2px;color:#6f7a74;line-height:1.62}
+  .note strong{display:block;color:#4c5751;font-size:12.4px;margin-bottom:5px}
+  .note ul{margin:0;padding-left:15px}
+  .note li{margin:2px 0}
+  .note b{color:#4c5751}
+
+  /* ---------- footer ---------- */
+  .site-foot{border-top:1px solid var(--line);background:#fff;padding:22px 0 30px;margin-top:6px}
+  .site-foot .co{font-weight:800;font-size:14.5px;color:var(--ink);margin:0 0 6px}
+  .site-foot p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.7}
+  .site-foot a{color:var(--brand);text-decoration:none;font-weight:700}
+  .site-foot .tel{margin-top:8px;font-size:14px;color:var(--ink-soft)}
+  .site-foot .tel b{font-size:16px;color:var(--brand);letter-spacing:.01em}
+
+  /* ---------- mobile sticky bar ---------- */
+  .sticky-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;
+    background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    backdrop-filter:blur(8px);box-shadow:0 -6px 20px -12px rgba(30,36,34,.35);
+  }
+  .sticky-inner{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto}
+  .sticky-inner .txt{flex:1;min-width:0}
+  .sticky-bar .l{font-size:11.5px;color:var(--muted);margin:0 0 1px}
+  .sticky-bar .a{margin:0;line-height:1.25;font-size:15.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sticky-bar .a small{font-size:10.8px;font-weight:700;color:var(--muted);margin-left:5px}
+  .sticky-bar .btn{padding:12px 12px;font-size:13.5px;flex:none;white-space:nowrap;width:auto}
+  .sticky-bar .btn-form-sticky{padding:12px 10px;font-size:13px;background:#fff;color:var(--brand);border-color:#cfdcd4}
+  @media (max-width:389px){
+    .sticky-bar .a small{display:none}
+    .sticky-bar .btn{padding:11px 10px;font-size:13px}
+    .sticky-bar .btn-form-sticky{padding:11px 9px;font-size:12.5px}
+  }
+  @media (max-width:359px){
+    .sticky-bar .l{display:none}
+    .sticky-bar .btn{padding:11px 9px;font-size:12.5px}
+    .sticky-bar .btn-form-sticky{padding:11px 8px;font-size:12px}
+  }
+  @media (max-width:899px){
+    .sticky-bar{display:block}
+    body{padding-bottom:78px}
+  }
+
+  /* ---------- desktop ---------- */
+  @media (min-width:900px){
+    .layout{grid-template-columns:minmax(0,1fr) 372px;gap:22px;padding-top:26px}
+    .result{position:sticky;top:18px}
+    .site-head{padding:34px 0 38px}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <p class="brand">
+      <b>돌담건축</b><span class="dot" aria-hidden="true"></span><span class="sub">설계 &amp; 시공</span>
+    </p>
+    <h1>예상 건축비 간편 계산</h1>
+    <p class="lead">구조와 마감 등급, 연면적을 고르면 그동안 블로그에 공개한 30평 등급별 견적서 기준으로 예상 본공사비를 바로 확인하실 수 있습니다.</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <form class="panel" id="calc" novalidate>
+
+    <section class="step" aria-labelledby="step1">
+      <h2 class="step-head" id="step1"><span class="num" aria-hidden="true">1</span>구조 선택</h2>
+      <p class="hint">짓고자 하시는 건물에 맞는 구조를 골라 주세요.</p>
+      <div class="opts three" role="radiogroup" aria-label="구조 선택">
+        <label class="opt">
+          <input type="radio" name="structure" value="light" checked>
+          <span class="opt-body">
+            <span class="t">경량철골·조립식 <span class="tick" aria-hidden="true"></span></span>
+            <span class="d">판넬 벽체와 경량철골 뼈대. 시공이 빠르고 비용이 합리적입니다.</span>
+            <span class="p">평당 412만 ~ 739만 원</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="structure" value="hbeam">
+          <span class="opt-body">
+            <span class="t">H빔 철골 <span class="tick" aria-hidden="true"></span></span>
+            <span class="d">H빔 골조. 넓은 개방감과 2층·상가 건물에 유리합니다.</span>
+            <span class="p">평당 585만 ~ 1,080만 원</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="structure" value="rc">
+          <span class="opt-body">
+            <span class="t">철근콘크리트(RC) <span class="tick" aria-hidden="true"></span></span>
+            <span class="d">철근콘크리트 구조. 가장 튼튼하고 층간 소음에 강합니다.</span>
+            <span class="p">평당 770만 ~ 1,520만 원</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step2">
+      <h2 class="step-head" id="step2"><span class="num" aria-hidden="true">2</span>마감 등급</h2>
+      <p class="hint">외벽 마감재와 창호, 내부 수장 수준에 따라 나뉩니다. 등급 단가는 기본 마감 기준이고, 고르신 외벽 마감은 4단계에서 상담 참고용으로 함께 전달됩니다.</p>
+      <div class="opts three" role="radiogroup" aria-label="마감 등급 선택">
+        <label class="opt">
+          <input type="radio" name="grade" value="basic">
+          <span class="opt-body">
+            <span class="t">실속형 <span class="tick" aria-hidden="true"></span></span>
+            <span class="d">기본 단열·창호, 실크벽지와 강마루. 예산을 아끼는 마감.</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="grade" value="standard" checked>
+          <span class="opt-body">
+            <span class="t">표준형 <span class="tick" aria-hidden="true"></span></span>
+            <span class="d">벽돌 외벽, 1등급 시스템 창호. 가장 많이 선택하시는 균형형.</span>
+          </span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="grade" value="premium">
+          <span class="opt-body">
+            <span class="t">고급형 <span class="tick" aria-hidden="true"></span></span>
+            <span class="d">고급 외장재와 3중 로이유리 창호, 원목마루까지 포함한 사양.</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step3">
+      <h2 class="step-head" id="step3"><span class="num" aria-hidden="true">3</span>연면적 (평수)</h2>
+      <p class="hint">전체 바닥면적을 합한 연면적입니다. 슬라이더를 움직이거나 숫자를 직접 입력하세요.</p>
+      <div class="area-row">
+        <div class="area-input">
+          <label for="areaNumber" class="sr-only">연면적(평)</label>
+          <input id="areaNumber" type="number" inputmode="numeric" min="15" max="100" step="1" value="30" aria-describedby="areaM2">
+          <span class="u">평</span>
+        </div>
+        <p class="area-m2" id="areaM2">약 <b>99.2</b> ㎡</p>
+      </div>
+      <input class="area-slider" id="areaSlider" type="range" min="15" max="100" step="1" value="30" aria-label="연면적 평수 슬라이더">
+      <div class="scale" aria-hidden="true"><span>15평</span><span>30평</span><span>60평</span><span>100평</span></div>
+      <div class="chips" role="group" aria-label="자주 쓰는 평수">
+        <button type="button" class="chip" data-pyeong="20">20평</button>
+        <button type="button" class="chip" data-pyeong="25">25평</button>
+        <button type="button" class="chip" data-pyeong="30">30평</button>
+        <button type="button" class="chip" data-pyeong="40">40평</button>
+        <button type="button" class="chip" data-pyeong="50">50평</button>
+        <button type="button" class="chip" data-pyeong="70">70평</button>
+      </div>
+    </section>
+
+    <section class="step" aria-labelledby="step4">
+      <h2 class="step-head" id="step4"><span class="num" aria-hidden="true">4</span>추가 조건 <span class="opt-in">선택 · 상담 참고용 (금액 변동 없음)</span></h2>
+      <p class="hint">대지 조건·외벽 마감·지역은 상담할 때 그대로 전달됩니다. 추가 조건은 어느 것을 고르셔도 예상 금액은 변하지 않습니다.</p>
+
+      <p class="group-label">대지 조건</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="site" value="경사지·성토 등 대지 정비 필요"><span>경사지·성토 등 대지 정비 필요</span></label>
+        <label class="check"><input type="checkbox" name="site" value="연약지반(지반 보강) 예상"><span>연약지반(지반 보강) 예상</span></label>
+        <label class="check"><input type="checkbox" name="site" value="진입로가 좁아 장비 반입 제한"><span>진입로가 좁아 장비 반입 제한</span></label>
+        <label class="check"><input type="checkbox" name="site" value="기존 건물 철거·증축 포함"><span>기존 건물 철거·증축 포함</span></label>
+      </div>
+
+      <p class="group-label">원하는 외벽 마감 <span class="gl-opt">복수 선택 가능 · 상담 참고용</span></p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="finish" value="벽돌"><span>벽돌</span></label>
+        <label class="check"><input type="checkbox" name="finish" value="사이딩(세라믹)"><span>사이딩(세라믹)</span></label>
+        <label class="check"><input type="checkbox" name="finish" value="파벽돌"><span>파벽돌</span></label>
+        <label class="check"><input type="checkbox" name="finish" value="판넬(징크 등)"><span>판넬(징크 등)</span></label>
+        <label class="check"><input type="checkbox" name="finish" value="스타코(미장)"><span>스타코(미장)</span></label>
+        <label class="check"><input type="checkbox" name="finish" value="아직 미정"><span>아직 미정</span></label>
+      </div>
+      <p class="finish-note off" id="finishNote" aria-live="polite">외벽 마감은 상담 참고용 선택입니다. 고르지 않아도 예상 금액은 같습니다.</p>
+
+      <p class="group-label">시공 지역</p>
+      <label for="region" class="sr-only">시공 지역</label>
+      <select id="region" name="region" class="area-select">
+        <option>진주</option>
+        <option>사천</option>
+        <option>하동</option>
+        <option>김해</option>
+        <option>창원</option>
+        <option>거제</option>
+        <option>통영</option>
+        <option>기타 경남</option>
+        <option>경남 외 지역</option>
+      </select>
+    </section>
+  </form>
+
+  <aside class="result" aria-label="예상 견적 결과">
+    <div class="result-head">
+      <p class="cap">예상 본공사비 (부가세 별도)</p>
+      <p class="range" id="rangeText" aria-live="polite">—</p>
+      <p class="base">합계 기준 금액 <b id="baseText">—</b></p>
+    </div>
+    <div class="result-body">
+      <div class="spec" id="specTags"></div>
+      <div class="breakdown" aria-label="금액 상세 내역">
+        <div class="row">
+          <span>기본 공사비<small class="sub" id="bdBaseNote">평당 단가 × 연면적</small></span>
+          <b id="bdBase">—</b>
+        </div>
+        <div class="row total">
+          <span>합계 <small class="sub">부가세 별도</small></span>
+          <b id="bdTotal">—</b>
+        </div>
+      </div>
+      <div class="perprice">
+        <span>평당 단가</span>
+        <b id="perPrice">—</b>
+      </div>
+      <div class="acts">
+        <a class="btn btn-primary" id="formBtn" href="https://naver.me/Fz8yjiTZ" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+          네이버 폼으로 상담 신청
+        </a>
+        <button type="button" class="btn btn-copy" id="copyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          이 조건으로 견적 내용 복사
+        </button>
+        <a class="btn btn-ghost" id="smsBtn" href="sms:01063010475">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          이 조건으로 문자 상담하기
+        </a>
+        <a class="btn btn-ghost" id="telBtn" href="tel:01063010475">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+          전화로 상담하기
+        </a>
+      </div>
+      <p class="app-note">앱 안에서 바로 연결이 안 되면 <button type="button" class="tel-copy" id="telCopyBtn" aria-label="전화번호 010-6301-0475 복사">010-6301-0475</button> 번호를 눌러 복사하거나 위 상담 신청서를 이용해 주세요.</p>
+      <div class="copy-fallback" id="copyFallback">
+        <p>복사가 막혔습니다. 아래 내용을 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>
+        <textarea id="copyFallbackText" readonly aria-label="복사할 견적 내용"></textarea>
+      </div>
+      <div class="note">
+        <strong>꼭 확인해 주세요</strong>
+        <ul>
+          <li>블로그에 공개한 30평 등급별 견적서(2026.6.18 경량철골·RC, 2026.6.19 H빔)의 <b>평당 단가를 연면적에 곱한 참고 금액</b>입니다.</li>
+          <li><b>순수 건축 본공사비</b> 기준이며 <b>부가세(VAT)는 별도</b>입니다.</li>
+          <li>4단계에서 고르신 외벽 마감과 대지 조건은 <b>상담 참고용</b>으로 전달되며, 어느 것을 고르셔도 표시 금액은 변하지 않습니다. 외벽 마감에 따른 실제 금액 차이는 상담 때 안내드립니다.</li>
+          <li>토지비, 설계비, 인허가, 토목·조경, 전기·수도 인입, 가구·가전은 포함되지 않습니다.</li>
+          <li>대지 조건, 마감재 선택, 자재 시세에 따라 달라지며 정확한 견적은 도면과 현장 확인 후 안내드립니다.</li>
+          <li>30평보다 크거나 작은 규모에서는 평당 단가가 달라질 수 있습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="co">돌담건축 설계 &amp; 시공</p>
+    <p>경상남도 진주시 촉석로141번길 5 1층</p>
+    <p class="tel">대표 상담 번호 <a href="tel:01063010475"><b>010-6301-0475</b></a></p>
+  </div>
+</footer>
+
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="txt">
+      <p class="l">예상 본공사비</p>
+      <p class="a"><span id="stickyAmount">—</span><small id="stickySpec"></small></p>
+    </div>
+    <a class="btn btn-form-sticky" id="stickyFormBtn" href="https://naver.me/Fz8yjiTZ" target="_blank" rel="noopener">상담 신청서</a>
+    <a class="btn btn-primary" id="stickyBtn" href="sms:01063010475">문자 상담</a>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PRICE = {
+    light: { basic: 412, standard: 528, premium: 739 },
+    hbeam: { basic: 585, standard: 765, premium: 1080 },
+    rc:    { basic: 770, standard: 1030, premium: 1520 }
+  };
+  var NAME = {
+    structure: { light: "경량철골·조립식", hbeam: "H빔 철골", rc: "철근콘크리트(RC)" },
+    short:     { light: "경량철골", hbeam: "H빔", rc: "철근콘크리트" },
+    grade: { basic: "실속형", standard: "표준형", premium: "고급형" }
+  };
+  var SPREAD = 0.07;      // 기준 금액 ±7%
+  var MIN_P = 15, MAX_P = 100;
+
+  var form = document.getElementById("calc");
+  var slider = document.getElementById("areaSlider");
+  var number = document.getElementById("areaNumber");
+  var m2El = document.getElementById("areaM2");
+  var rangeText = document.getElementById("rangeText");
+  var baseText = document.getElementById("baseText");
+  var perPrice = document.getElementById("perPrice");
+  var specTags = document.getElementById("specTags");
+  var smsBtn = document.getElementById("smsBtn");
+  var regionEl = document.getElementById("region");
+  var stickyAmount = document.getElementById("stickyAmount");
+  var stickySpec = document.getElementById("stickySpec");
+  var stickyBtn = document.getElementById("stickyBtn");
+  var bdBase = document.getElementById("bdBase");
+  var bdBaseNote = document.getElementById("bdBaseNote");
+  var bdTotal = document.getElementById("bdTotal");
+  var finishNote = document.getElementById("finishNote");
+  var copyBtn = document.getElementById("copyBtn");
+  var telCopyBtn = document.getElementById("telCopyBtn");
+  var toastEl = document.getElementById("toast");
+  var fallbackBox = document.getElementById("copyFallback");
+  var fallbackText = document.getElementById("copyFallbackText");
+  var lastText = "";
+  var toastTimer = null;
+
+  function won(v){                       // v: 만원 단위
+    var man = Math.round(v / 10) * 10;
+    if (man >= 10000){
+      var eok = Math.floor(man / 10000);
+      var rest = man % 10000;
+      return rest === 0 ? eok + "억" : eok + "억 " + rest.toLocaleString("ko-KR") + "만";
+    }
+    return man.toLocaleString("ko-KR") + "만";
+  }
+
+  function getChecked(name){
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+  function getAll(name){
+    return Array.prototype.map.call(
+      form.querySelectorAll('input[name="' + name + '"]:checked'),
+      function(el){ return el.value; }
+    );
+  }
+  function clampP(v){
+    v = parseInt(v, 10);
+    if (isNaN(v)) return 30;
+    return Math.min(MAX_P, Math.max(MIN_P, v));
+  }
+
+  // 외벽 마감 선택 — 금액과 무관한 상담 참고용 값
+  function getFinishes(){
+    return Array.prototype.map.call(
+      form.querySelectorAll('input[name="finish"]:checked'),
+      function(el){ return el.value; }
+    );
+  }
+
+  function update(){
+    var pyeong = clampP(number.value);
+    slider.value = pyeong;
+    var pct = ((pyeong - MIN_P) / (MAX_P - MIN_P)) * 100;
+    slider.style.setProperty("--fill", pct + "%");
+
+    Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+      c.classList.toggle("on", parseInt(c.dataset.pyeong, 10) === pyeong);
+    });
+
+    var m2 = pyeong * 3.305785;
+    m2El.innerHTML = "약 <b>" + m2.toFixed(1) + "</b> ㎡";
+
+    var st = getChecked("structure") || "light";
+    var gr = getChecked("grade") || "standard";
+    var unit = PRICE[st][gr];                 // 만원/평
+    var baseManwon = unit * pyeong;           // 기본 공사비(만원)
+    var finishes = getFinishes();
+    var totalManwon = baseManwon;             // 외벽 마감은 참고용이라 금액을 더하지 않는다
+    var low = Math.round(totalManwon * (1 - SPREAD) * 100) / 100;   // 부동소수점 오차 제거
+    var high = Math.round(totalManwon * (1 + SPREAD) * 100) / 100;
+
+    rangeText.innerHTML = won(low) + " ~ " + won(high) + '<span class="unit"> 원</span>';
+    baseText.textContent = won(totalManwon) + " 원";
+
+    perPrice.innerHTML = NAME.grade[gr] + " · 평당 약 " + unit.toLocaleString("ko-KR") + "만 원";
+
+    bdBase.textContent = won(baseManwon) + " 원";
+    bdBaseNote.textContent = NAME.grade[gr] + " 평당 " + unit.toLocaleString("ko-KR") + "만 원 × " + pyeong + "평";
+    bdTotal.textContent = won(totalManwon) + " 원";
+
+    finishNote.className = "finish-note off";
+    finishNote.textContent = finishes.length
+      ? "선택하신 외벽 마감(" + finishes.join(" · ") + ")은 상담 때 함께 전달됩니다. 금액에는 더해지지 않습니다."
+      : "외벽 마감은 상담 참고용 선택입니다. 고르지 않아도 예상 금액은 같습니다.";
+
+    var region = regionEl.value;
+    var site = getAll("site");
+    var finishTags = finishes;
+
+    var tags = [ NAME.structure[st], NAME.grade[gr], pyeong + "평 (" + m2.toFixed(1) + "㎡)", region ];
+    var html = tags.map(function(t){ return '<span class="tag">' + t + "</span>"; }).join("");
+    var extra = site.concat(finishTags);
+    if (extra.length) html += '<span class="tag plain">' + extra.join(" · ") + "</span>";
+    specTags.innerHTML = html;
+
+    var lines = [
+      "[돌담건축] 예상 견적 상담 문의",
+      "· 구조: " + NAME.structure[st],
+      "· 등급: " + NAME.grade[gr],
+      "· 연면적: " + pyeong + "평 (" + m2.toFixed(1) + "㎡)"
+    ];
+    if (site.length) lines.push("· 대지: " + site.join(", "));
+    if (finishTags.length) lines.push("· 외벽 마감: " + finishTags.join(", "));
+    lines.push("· 지역: " + region);
+    lines.push("· 계산기 참고금액: " + won(totalManwon) + " 원 (평당 " + unit + "만 원, VAT 별도)");
+    lines.push("상담 부탁드립니다.");
+    var estimateText = lines.join("\n");
+    lastText = estimateText;
+    var href = "sms:01063010475?body=" + encodeURIComponent(estimateText);
+    smsBtn.setAttribute("href", href);
+    stickyBtn.setAttribute("href", href);
+
+    stickyAmount.textContent = won(totalManwon) + " 원";
+    stickySpec.textContent = pyeong + "평 · " + NAME.short[st];
+  }
+
+  form.addEventListener("change", function(e){
+    var t = e.target;
+    if (t && t.name === "finish"){
+      if (t.checked && t.value === "아직 미정"){
+        // '아직 미정'을 고르면 다른 마감재는 해제
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="finish"]'), function(el){
+          if (el !== t) el.checked = false;
+        });
+      } else if (t.checked){
+        // 다른 마감재를 고르면 '아직 미정'은 해제
+        var unknown = form.querySelector('input[name="finish"][value="아직 미정"]');
+        if (unknown) unknown.checked = false;
+      }
+    }
+    update();
+  });
+  form.addEventListener("input", function(e){
+    if (e.target !== number && e.target !== slider) update();
+  });
+  slider.addEventListener("input", function(){
+    number.value = slider.value;
+    update();
+  });
+  number.addEventListener("input", function(){
+    var cleaned = number.value.replace(/[^0-9]/g, "");
+    if (cleaned !== number.value) number.value = cleaned;
+    if (cleaned === "") return;
+    update();
+  });
+  number.addEventListener("blur", function(){
+    number.value = clampP(number.value);
+    update();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function(c){
+    c.addEventListener("click", function(){
+      number.value = c.dataset.pyeong;
+      update();
+    });
+  });
+
+  /* ---------- 안내 토스트 · 복사 폴백 (인앱 브라우저 대응) ---------- */
+  function showToast(msg){
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 4600);
+  }
+
+  function legacyCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    ta.style.top = "0";
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = document.execCommand("copy");
+    } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function showCopyFallback(text){
+    if (!fallbackBox || !fallbackText) return;
+    fallbackText.value = text;
+    fallbackBox.classList.add("show");
+    try {
+      fallbackText.focus();
+      fallbackText.select();
+      fallbackText.setSelectionRange(0, fallbackText.value.length);
+    } catch (err) {}
+    showToast("복사가 막혔습니다. 아래 내용을 길게 눌러 복사해 주세요.");
+  }
+
+  function copyText(text, okMsg){
+    function ok(){
+      if (fallbackBox) fallbackBox.classList.remove("show");
+      showToast(okMsg);
+    }
+    function retryLegacy(){
+      if (legacyCopy(text)) ok(); else showCopyFallback(text);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      try {
+        navigator.clipboard.writeText(text).then(ok, retryLegacy);
+      } catch (err) { retryLegacy(); }
+      return;
+    }
+    retryLegacy();
+  }
+
+  if (copyBtn) copyBtn.addEventListener("click", function(){
+    copyText(lastText || "", "견적 내용이 복사되었습니다. 문자(010-6301-0475)나 상담 신청서에 붙여넣기 해 주세요.");
+  });
+  if (telCopyBtn) telCopyBtn.addEventListener("click", function(){
+    copyText("010-6301-0475", "010-6301-0475 번호가 복사되었습니다. 문자를 보내거나 상담 신청서 연락처에 붙여넣어 주세요.");
+  });
+
+  // sms:/tel: 막힘 감지 — 앱이 안 열리고 페이지에 그대로 있으면 안내 토스트
+  function armLinkFallback(linkEl, msg){
+    if (!linkEl) return;
+    linkEl.addEventListener("click", function(){
+      setTimeout(function(){
+        if (document.visibilityState === "visible") showToast(msg);
+      }, 1600);
+    });
+  }
+  var SMS_FAIL_MSG = "문자 앱이 바로 열리지 않으면 위의 ‘이 조건으로 견적 내용 복사’를 누른 뒤 010-6301-0475로 보내 주세요.";
+  var STICKY_SMS_FAIL_MSG = "문자 앱이 바로 열리지 않으면 ‘상담 신청서’를 누르시거나 010-6301-0475로 문자를 보내 주세요.";
+  var TEL_FAIL_MSG = "전화 앱이 바로 열리지 않으면 010-6301-0475 번호를 복사해 직접 걸어 주세요.";
+  armLinkFallback(smsBtn, SMS_FAIL_MSG);
+  armLinkFallback(document.getElementById("stickyBtn"), STICKY_SMS_FAIL_MSG);
+  armLinkFallback(document.getElementById("telBtn"), TEL_FAIL_MSG);
+
+  update();
+})();
+</script>
+</body>
+</html>
